@@ -1,0 +1,30 @@
+# VERA Engine Configuration File
+# This file contains default settings for VERA Engine
+
+[engine]
+version = 0.2.0
+default_timeout = 3600
+max_memory_gb = 16
+
+[sanity_check]
+# Basic integrity checks (no code execution required)
+enabled = true
+check_yaml_syntax = true
+check_dockerfile = true
+check_hash_format = true
+check_required_fields = true
+
+[logging]
+level = INFO
+save_logs = true
+log_dir = vera_logs
+
+[docker]
+cleanup_on_exit = true
+keep_images = false
+network_isolation = true
+
+[security]
+enforce_network_isolation = true
+verify_all_hashes = true
+sandbox_enabled = true

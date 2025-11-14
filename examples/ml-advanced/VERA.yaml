@@ -1,0 +1,292 @@
+# VERA v0.2 - Advanced Machine Learning Paper Example
+# Demonstrates all new features in v0.2
+
+version: 1.0
+
+metadata:
+  title: "Deep Learning for Image Classification with Novel Data Augmentation"
+  authors:
+    - "Dr. Sarah Chen"
+    - "Prof. Michael Rodriguez"
+  keywords:
+    - "deep learning"
+    - "computer vision"
+    - "data augmentation"
+    - "reproducibility"
+  doi: "10.1234/vera.2025.advanced"
+  abstract: |
+    We present a novel data augmentation technique that improves
+    image classification accuracy by 7.2% on ImageNet while reducing
+    training time by 30%. Our method is fully reproducible.
+
+# Claims to verify
+claims:
+  - id: "accuracy_improvement"
+    description: "7.2% accuracy improvement over baseline"
+    verify_script: "python verify/test_accuracy_improvement.py"
+
+  - id: "training_speedup"
+    description: "30% reduction in training time"
+    verify_script: "python verify/test_training_time.py"
+
+  - id: "statistical_significance"
+    description: "Results are statistically significant (p < 0.01)"
+    verify_script: "python verify/test_significance.py"
+
+# Verification pipeline with 5 tiers
+verification:
+  tiers:
+    # Tier 1: Fast unit tests (~30 seconds)
+    - level: "unit"
+      description: "Unit tests for augmentation functions"
+      run: "pytest tests/unit/ -v --tb=short --cov=src"
+      required: true
+      estimated_time: "30 seconds"
+      estimated_cost: "$0"
+
+    # Tier 2: Integration with tiny dataset (~2 minutes)
+    - level: "integration"
+      description: "End-to-end training with 1% of ImageNet"
+      run: |
+        python src/train.py \
+          --dataset data/imagenet_mini \
+          --epochs 5 \
+          --batch-size 32 \
+          --output results/integration/
+      required: true
+      estimated_time: "2 minutes"
+      estimated_cost: "$0.01"
+
+    # Tier 3: Verify pre-computed checkpoint
+    - level: "checkpoint"
+      description: "Verify final trained model checkpoint"
+      checkpoints:
+        - file: "models/final_model_epoch_100.pth"
+          hash: "sha256:a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890"
+          verify: "python verify/validate_checkpoint.py models/final_model_epoch_100.pth"
+
+        - file: "results/training_metrics.json"
+          hash: "sha256:9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba"
+      required: true
+      estimated_time: "10 seconds"
+      estimated_cost: "$0"
+
+    # Tier 4: Statistical validation (required)
+    - level: "statistical"
+      description: "Run experiment 5 times for statistical validation"
+      run: |
+        python src/statistical_validation.py \
+          --runs 5 \
+          --dataset data/imagenet_mini \
+          --output results/statistical/
+      required: true
+      estimated_time: "10 minutes"
+      estimated_cost: "$0.50"
+
+    # Tier 5: Full reproduction (optional, expensive)
+    - level: "reproduction"
+      description: "Full ImageNet training (100 epochs)"
+      run: |
+        python src/train.py \
+          --dataset data/imagenet_full \
+          --epochs 100 \
+          --batch-size 256 \
+          --distributed \
+          --output results/full/
+      required: false
+      estimated_time: "12 hours"
+      estimated_cost: "$150"
+      notes: |
+        This tier requires 8x V100 GPUs and takes ~12 hours.
+        Results are validated via checkpoint verification instead.
+
+    # Tier 6: Verify all paper claims
+    - level: "claims"
+      description: "Verify all paper claims from results"
+      run: "python verify/verify_all_claims.py results/"
+      required: true
+      estimated_time: "30 seconds"
+      estimated_cost: "$0"
+
+# Environment
+environment:
+  dockerfile: "Dockerfile"
+
+  env_vars:
+    PYTHONUNBUFFERED: "1"
+    CUDA_VISIBLE_DEVICES: "0"
+    TORCH_HOME: "/workspace/.torch"
+
+# NEW v0.2: Resource configuration
+resources:
+  memory_gb: 16              # Need 16GB for ImageNet processing
+  cpu_cores: 8               # Use 8 cores for data loading
+  gpu_required: true         # Need GPU for training
+  gpu_count: 1               # 1 GPU for mini experiments (8 for full)
+  gpu_memory_gb: 16          # V100 16GB
+  timeout_seconds: 14400     # 4 hours max (for statistical tier)
+  disk_gb: 100               # Need space for ImageNet
+
+# Data sources with multiple types
+data:
+  sources:
+    # 1. Public dataset from HTTP
+    - id: "imagenet_mini"
+      type: "public"
+      uri: "https://example.com/datasets/imagenet_1percent.tar.gz"
+      hash: "sha256:a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890"
+      license: "ImageNet License"
+      description: "1% subset of ImageNet (12,811 images)"
+      size_mb: 850
+
+    # 2. Large dataset from S3 (for optional full reproduction)
+    - id: "imagenet_full"
+      type: "public"
+      uri: "s3://open-datasets/imagenet/ILSVRC2012.tar"
+      hash: "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+      license: "ImageNet License"
+      description: "Full ImageNet ILSVRC2012 (1.28M images)"
+      size_mb: 150000  # 150GB
+      required_for_tiers: ["reproduction"]  # Only needed for optional tier
+
+    # 3. Local validation set
+    - id: "validation_set"
+      type: "public"
+      uri: "data/validation_5k.tar.gz"
+      hash: "sha256:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+      license: "CC-BY-4.0"
+      description: "5,000 validation images"
+      size_mb: 50
+
+    # 4. Pre-trained baseline model
+    - id: "baseline_model"
+      type: "public"
+      uri: "https://download.pytorch.org/models/resnet50-19c8e357.pth"
+      hash: "sha256:19c8e357ccc3644e7c4f5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+      license: "BSD"
+      description: "ResNet-50 pre-trained on ImageNet"
+      size_mb: 98
+
+    # 5. Restricted data (for institutional reproducibility)
+    - id: "medical_images"
+      type: "restricted"
+      description: "Hospital CT scans (IRB #2025-001)"
+      access_request: "contact@hospital.edu"
+      verification:
+        method: "summary_statistics"
+        script: "python verify/check_medical_distribution.py"
+      notes: "Required for medical application section of paper"
+
+# Dependencies
+dependencies:
+  python_version: "3.10"
+  key_libraries:
+    - "torch==2.0.1"
+    - "torchvision==0.15.2"
+    - "numpy==1.24.3"
+    - "pillow==10.0.0"
+    - "timm==0.9.2"
+
+  based_on:
+    - paper: "doi:10.1234/resnet.paper"
+      version: "v1.0"
+      components: ["src/models/resnet.py"]
+      description: "We use ResNet-50 as baseline"
+
+# Licensing
+license:
+  code: "MIT"
+  data: "ImageNet License + CC-BY-4.0"
+  paper: "CC-BY-NC-4.0"
+
+# NEW v0.2: Enhanced logging
+logging:
+  level: "INFO"
+  save_full_logs: true
+  log_directory: "vera_logs"
+
+  report_includes:
+    stdout: true
+    stderr: true
+    full_log_paths: true
+    data_provenance: true
+    resource_usage: true  # Track CPU/GPU/memory usage
+
+  # Capture training metrics
+  metrics_files:
+    - "results/*/metrics.json"
+    - "results/*/tensorboard/"
+
+# Security settings
+security:
+  network_isolated: true  # Enforced during verification phase
+
+  # Allowed network access only during data fetching
+  data_fetch_timeout: 3600  # 1 hour max for downloading
+
+  sandbox:
+    disable_network: true
+    read_only_filesystem: false  # Need to write results
+    restrict_syscalls: false
+
+# Provenance
+provenance:
+  git_commit: "abc123def456"
+  git_branch: "main"
+  git_remote: "https://github.com/user/paper-repo"
+  timestamp: "2025-11-14T10:30:00Z"
+
+  # Previous verification history
+  verified_by:
+    - engine: "vera-engine"
+      version: "0.2.0"
+      timestamp: "2025-11-14T10:35:00Z"
+      result: "passed"
+      verifier: "author"
+
+    - engine: "vera-engine-stanford"
+      version: "0.2.0"
+      timestamp: "2025-11-15T08:20:00Z"
+      result: "passed"
+      verifier: "peer-reviewer-1"
+
+# Computational cost tracking
+cost_estimate:
+  required_tiers: "$0.51"  # unit + integration + statistical + claims
+  optional_tiers: "$150.00"  # full reproduction
+  total_with_optional: "$150.51"
+
+  breakdown:
+    unit: "$0.00"
+    integration: "$0.01"
+    checkpoint: "$0.00"
+    statistical: "$0.50"
+    reproduction: "$150.00"
+    claims: "$0.00"
+
+# Paper-specific metadata
+experimental_setup:
+  hardware:
+    training: "8x NVIDIA V100 32GB"
+    inference: "1x NVIDIA T4"
+
+  hyperparameters:
+    learning_rate: 0.1
+    batch_size: 256
+    epochs: 100
+    optimizer: "SGD with momentum"
+    augmentation: "AutoAugment + MixUp"
+
+  datasets:
+    training: "ImageNet ILSVRC2012 train (1.28M images)"
+    validation: "ImageNet ILSVRC2012 val (50K images)"
+
+  baseline:
+    model: "ResNet-50"
+    accuracy: "76.15%"
+
+  proposed:
+    model: "ResNet-50 + Novel Augmentation"
+    accuracy: "83.35%"
+    improvement: "7.2%"
+    p_value: "< 0.001"

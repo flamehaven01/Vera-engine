@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vera-engine"
+version = "0.2.0"
+description = "Verifiable, Executable Research Artifact Engine"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {file = "LICENSE"}
+authors = [
+    {name = "Flamehaven", email = "yun@flamehaven.ai"}
+]
+keywords = ["reproducibility", "verification", "research", "docker", "science"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+]
+
+dependencies = [
+    "docker>=6.0.0",
+    "PyYAML>=6.0",
+    "requests>=2.28.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=3.0.0",
+    "black>=22.0.0",
+    "flake8>=4.0.0",
+    "mypy>=0.950",
+]
+s3 = [
+    "boto3>=1.26.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/flamehaven01/Vera-engine"
+Documentation = "https://github.com/flamehaven01/Vera-engine/blob/main/docs/"
+Repository = "https://github.com/flamehaven01/Vera-engine"
+"Bug Tracker" = "https://github.com/flamehaven01/Vera-engine/issues"
+
+[project.scripts]
+vera = "vera_engine.cli:main"
+
+[tool.black]
+line-length = 100
+target-version = ['py38', 'py39', 'py310', 'py311']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-v --cov=vera_engine --cov-report=html --cov-report=term"
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
